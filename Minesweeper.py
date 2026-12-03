@@ -6,49 +6,35 @@
 # Your code here along with comments explaining your approach
 # Using BFS Approach
 
-from collections import deque
-
-
 class Solution:
-    def updateBoard(self, board: List[List[str]],
-                    click: List[int]) -> List[List[str]]:
-        if not board:
-            return None
-        i, j = click[0], click[1]
-        if board[i][j] == "M":
-            board[i][j] = "X"
-            return board
-        queue = deque([])
-        neighbors = [(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1),
-                     (-1, 1), (-1, -1)]
-
-        queue.append((i, j))
-        board[i][j] = 'B'
+    def updateBoard(self, board: List[List[str]], click: List[int]) -> List[List[str]]:
+        m = len(board)
+        n = len(board[0])
+        queue = deque()
+        queue.append((click[0],click[1]))
+        dirs = {(0,1), (1,0), (0,-1), (-1,0), (-1,-1), (1,1), (-1,1), (1,-1)}
         while queue:
-            x, y = queue.popleft()
-            mines = self.getMines(board, x, y)
-            if mines == 0:
-                for neighbor in neighbors:
-                    row = x + neighbor[0]
-                    col = y + neighbor[1]
-                    if row >= 0 and row < len(
-                            board) and col >= 0 and col < len(
-                                board[0]) and board[row][col] == "E":
-                        queue.append((row, col))
-                        board[row][col] = "B"
-            else:
-                board[x][y] = str(mines)
+            row, col = queue.popleft()
+            if board[row][col] == "M":
+                board[row][col] = "X"
+                return board
+            count = 0
+            if board[row][col] == "E":
+                for dir in dirs:
+                    r = row + dir[0]
+                    c = col + dir[1]
+                    if r >= 0 and r < m and c >= 0 and c < n and board[r][c] == "M":
+                        count += 1
+                if count > 0:
+                    board[row][col] = str(count)
+                else:
+                    board[row][col] = "B"
+                    for dir in dirs:
+                            r = row + dir[0]
+                            c = col + dir[1]
+                            if r >= 0 and r < m and c >= 0 and c < n:
+                                queue.append((r,c))
         return board
+                
 
-    def getMines(self, board, i, j):
-        res = 0
-        neighbors = [(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1),
-                     (-1, 1), (-1, -1)]
-
-        for neighbor in neighbors:
-            row = i + neighbor[0]
-            col = j + neighbor[1]
-            if row >= 0 and row < len(board) and col >= 0 and col < len(
-                    board[0]) and board[row][col] == "M":
-                res += 1
-        return res
+                
